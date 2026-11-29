@@ -1,0 +1,66 @@
+{
+  "name": "GrowthFetch Weekly Google Ads Transparency Competitor Spy Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "weeks", "triggerAtDay": [2], "triggerAtHour": 9 }]
+        }
+      },
+      "id": "cron-gads",
+      "name": "Every Tuesday 9 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/growthfetch~google-ads-transparency-spy-api/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.APIFY_TOKEN }}" },
+            { "name": "maxTotalChargeUsd", "value": "1.00" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"targets\": [\"hubspot.com\", \"monday.com\"],\n  \"locationCode\": 2840,\n  \"adFormat\": \"all\",\n  \"maxCreativesPerAdvertiser\": 25\n}"
+      },
+      "id": "apify-gads",
+      "name": "GrowthFetch Google Ads Transparency Spy API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 260]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.daysActive || 0 }}",
+              "operation": "largerEqual",
+              "value2": 30
+            }
+          ]
+        }
+      },
+      "id": "filter-evergreen",
+      "name": "Filter Evergreen Winning Ads (>= 30 Days)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [760, 260]
+    }
+  ],
+  "connections": {
+    "Every Tuesday 9 AM": {
+      "main": [[{ "node": "GrowthFetch Google Ads Transparency Spy API", "type": "main", "index": 0 }]]
+    },
+    "GrowthFetch Google Ads Transparency Spy API": {
+      "main": [[{ "node": "Filter Evergreen Winning Ads (>= 30 Days)", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

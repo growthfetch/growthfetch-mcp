@@ -1,0 +1,66 @@
+{
+  "name": "GrowthFetch Weekly B2B Hiring Intent & ATS Monitor (Greenhouse/Ashby/Lever -> Slack)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "weeks", "triggerAtDay": [1], "triggerAtHour": 9 }]
+        }
+      },
+      "id": "cron-monday",
+      "name": "Every Monday 9 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/growthfetch~ats-jobs-hiring-signals-api/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.APIFY_TOKEN }}" },
+            { "name": "maxTotalChargeUsd", "value": "2.00" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"companies\": [\"stripe.com\", \"https://jobs.ashbyhq.com/linear\", \"figma.com\"],\n  \"includeJobPostings\": false,\n  \"probeCareersPage\": true\n}"
+      },
+      "id": "apify-ats",
+      "name": "GrowthFetch ATS Hiring Signals API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 260]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.intentTier }}",
+              "operation": "equals",
+              "value2": "HOT_BUYER"
+            }
+          ]
+        }
+      },
+      "id": "filter-hot",
+      "name": "Filter HOT_BUYER Accounts",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 260]
+    }
+  ],
+  "connections": {
+    "Every Monday 9 AM": {
+      "main": [[{ "node": "GrowthFetch ATS Hiring Signals API", "type": "main", "index": 0 }]]
+    },
+    "GrowthFetch ATS Hiring Signals API": {
+      "main": [[{ "node": "Filter HOT_BUYER Accounts", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

@@ -1,0 +1,70 @@
+{
+  "name": "Google Maps -> SMB Website Audit & HOT_LEAD Scorer -> Cold Email Opener (Apify PPE)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "Run Lead Gen Batch",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/growthfetch~smb-website-lead-audit/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"urls\": [\n    \"https://example.com\"\n  ],\n  \"crawlContactSubpages\": true,\n  \"checkLlmsTxt\": true,\n  \"includePageSpeed\": false\n}",
+        "options": { "timeout": 180000 }
+      },
+      "id": "audit-sites",
+      "name": "Audit SMB Websites & Score Leads ($0.02/site)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.redesignOpportunityScore }}",
+              "operation": "largerEqual",
+              "value2": 65
+            }
+          ]
+        }
+      },
+      "id": "filter-hot",
+      "name": "Keep HOT_LEAD Prospects (Score >= 65)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({ json }) => ({\n  json: {\n    domain: json.domain,\n    email: json.emails?.[0] || '',\n    phone: json.phones?.[0] || '',\n    pitchScore: json.redesignOpportunityScore,\n    cms: json.cmsDetected,\n    issues: (json.detectedIssues || []).join(' | '),\n    coldEmailOpener: json.suggestedColdEmailOpener\n  }\n}));"
+      },
+      "id": "format-clay-instantly",
+      "name": "Format for Clay / Instantly / Smartlead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [980, 220]
+    }
+  ],
+  "connections": {
+    "Run Lead Gen Batch": {
+      "main": [[{ "node": "Audit SMB Websites & Score Leads ($0.02/site)", "type": "main", "index": 0 }]]
+    },
+    "Audit SMB Websites & Score Leads ($0.02/site)": {
+      "main": [[{ "node": "Keep HOT_LEAD Prospects (Score >= 65)", "type": "main", "index": 0 }]]
+    },
+    "Keep HOT_LEAD Prospects (Score >= 65)": {
+      "main": [[{ "node": "Format for Clay / Instantly / Smartlead", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

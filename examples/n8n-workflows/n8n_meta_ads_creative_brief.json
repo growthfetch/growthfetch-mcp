@@ -1,0 +1,74 @@
+{
+  "name": "Weekly Competitor Meta Video Ad Hook & Script Swipe File (Apify PPE)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "weeks", "weeksInterval": 1, "triggerAtHour": 9 }]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Weekly Monday 9AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/growthfetch~meta-ads-video-hook-analyzer/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"urls\": [\n    \"https://www.facebook.com/ads/library/?id=998877665544331\",\n    \"https://www.facebook.com/ads/library/?id=998877665544332\"\n  ],\n  \"includeTranscript\": true,\n  \"includeAiHookStoryboard\": true,\n  \"generateScriptRewrites\": true,\n  \"brandContext\": \"Replace with your DTC or SaaS brand offer\",\n  \"generateExecutiveReport\": true\n}",
+        "options": { "timeout": 180000 }
+      },
+      "id": "apify-hook-analyzer",
+      "name": "Run Meta Ads Video Hook Analyzer (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.overallWinningScore }}",
+              "operation": "largerEqual",
+              "value2": 75
+            }
+          ]
+        }
+      },
+      "id": "filter-winners",
+      "name": "Keep Only Winning Ads (Score >= 75)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nreturn items.map(({ json }) => ({\n  json: {\n    advertiser: json.advertiserOrCreator,\n    archetype: json.hookArchetype,\n    winScore: json.overallWinningScore,\n    daysActive: json.daysActive,\n    hook0to3s: json.hook0to3sVerbatim,\n    visualHook: json.visualHook0to3s,\n    offer: json.offerStructure,\n    cta: json.ctaVerbatim,\n    rewrite1Hook: json.scriptRewrites?.[0]?.hook_0_3s || '',\n    slackMessage: `*New Winning Competitor Ad (${json.overallWinningScore}/100 · ${json.daysActive ?? '?'}d active)*\\n*Brand:* ${json.advertiserOrCreator} (${json.hookArchetype})\\n*0-3s Hook:* \"${json.hook0to3sVerbatim}\"\\n*Visual Hook:* ${json.visualHook0to3s}\\n*Offer:* ${json.offerStructure}\\n*Suggested Rewrite Hook:* ${json.scriptRewrites?.[0]?.hook_0_3s || 'Enable generateScriptRewrites'}`\n  }\n}));"
+      },
+      "id": "format-brief",
+      "name": "Format Creative Brief for Slack & Notion",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [980, 220]
+    }
+  ],
+  "connections": {
+    "Weekly Monday 9AM Trigger": {
+      "main": [[{ "node": "Run Meta Ads Video Hook Analyzer (Apify)", "type": "main", "index": 0 }]]
+    },
+    "Run Meta Ads Video Hook Analyzer (Apify)": {
+      "main": [[{ "node": "Keep Only Winning Ads (Score >= 75)", "type": "main", "index": 0 }]]
+    },
+    "Keep Only Winning Ads (Score >= 75)": {
+      "main": [[{ "node": "Format Creative Brief for Slack & Notion", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

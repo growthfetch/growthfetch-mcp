@@ -1,0 +1,19 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - apifyToken
+    properties:
+      apifyToken:
+        type: string
+        title: Apify API Token
+        description: Your Apify Personal API Token (from https://console.apify.com/settings/integrations). Pay-per-event usage is billed directly to your Apify account with built-in spend caps.
+  commandFunction: |-
+    (config) => ({
+      command: "node",
+      args: ["src/index.mjs"],
+      env: {
+        APIFY_TOKEN: config.apifyToken
+      }
+    })

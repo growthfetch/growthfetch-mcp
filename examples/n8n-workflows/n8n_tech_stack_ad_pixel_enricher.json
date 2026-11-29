@@ -1,0 +1,58 @@
+{
+  "name": "GrowthFetch Bulk Tech Stack, Ad Pixels & Google Workspace MX Enricher ($5/1k Domains)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "Trigger Enrichment Batch",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/growthfetch~company-tech-stack-pixels-api/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.APIFY_TOKEN }}" },
+            { "name": "maxTotalChargeUsd", "value": "1.00" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"domains\": [\"apify.com\", \"linear.app\"],\n  \"includeDnsMx\": true,\n  \"checkLlmsTxt\": true\n}"
+      },
+      "id": "apify-tech",
+      "name": "GrowthFetch Tech Stack & Ad Pixels API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 260]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            { "value1": "={{ $json.isRunningPaidAds }}", "value2": true }
+          ]
+        }
+      },
+      "id": "filter-ads",
+      "name": "Filter Active Paid-Ad Spenders",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 260]
+    }
+  ],
+  "connections": {
+    "Trigger Enrichment Batch": {
+      "main": [[{ "node": "GrowthFetch Tech Stack & Ad Pixels API", "type": "main", "index": 0 }]]
+    },
+    "GrowthFetch Tech Stack & Ad Pixels API": {
+      "main": [[{ "node": "Filter Active Paid-Ad Spenders", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

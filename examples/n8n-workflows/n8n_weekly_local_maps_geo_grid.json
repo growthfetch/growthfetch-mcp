@@ -1,0 +1,66 @@
+{
+  "name": "GrowthFetch Weekly Local SEO Google Maps Geo-Grid Rank Report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "weeks", "triggerAtDay": [1], "triggerAtHour": 7 }]
+        }
+      },
+      "id": "cron-maps",
+      "name": "Every Monday 7 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/growthfetch~local-seo-maps-rank-grid-api/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.APIFY_TOKEN }}" },
+            { "name": "maxTotalChargeUsd", "value": "0.50" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"keyword\": \"coffee shop\",\n  \"targetBusinessName\": \"Kapéj Coffee Roasters\",\n  \"centerLatitude\": 41.911,\n  \"centerLongitude\": -87.6435,\n  \"gridSize\": 3,\n  \"radiusKm\": 2.0,\n  \"zoom\": 14\n}"
+      },
+      "id": "apify-maps",
+      "name": "GrowthFetch Local Maps Geo-Grid API (3x3)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 260]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.inTop3Pack }}",
+              "operation": "equal",
+              "value2": false
+            }
+          ]
+        }
+      },
+      "id": "filter-drops",
+      "name": "Flag Grid Pins Outside Top-3 Map Pack",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [760, 260]
+    }
+  ],
+  "connections": {
+    "Every Monday 7 AM": {
+      "main": [[{ "node": "GrowthFetch Local Maps Geo-Grid API (3x3)", "type": "main", "index": 0 }]]
+    },
+    "GrowthFetch Local Maps Geo-Grid API (3x3)": {
+      "main": [[{ "node": "Flag Grid Pins Outside Top-3 Map Pack", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

@@ -1,0 +1,53 @@
+{
+  "name": "growthfetch-mcp",
+  "version": "1.0.0",
+  "description": "Official Model Context Protocol (MCP) server for GrowthFetch Labs — 10 pay-per-event marketing, SEO, GEO AI search visibility, B2B hiring intent, tech stack, YouTube transcript, Google Ads spy & Local Maps Geo-Grid tools powered by Apify.",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "bin": {
+    "growthfetch-mcp": "./src/index.mjs"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/growthfetch/growthfetch-mcp.git"
+  },
+  "homepage": "https://github.com/growthfetch/growthfetch-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/growthfetch/growthfetch-mcp/issues"
+  },
+  "scripts": {
+    "start": "node ./src/index.mjs",
+    "test": "node --test test/server.test.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "apify",
+    "growthfetch",
+    "seo",
+    "geo",
+    "ai-search-visibility",
+    "youtube-transcript",
+    "google-ads-spy",
+    "local-seo",
+    "b2b-lead-enrichment",
+    "tech-stack",
+    "ats-jobs",
+    "claude",
+    "cursor"
+  ],
+  "author": "GrowthFetch Labs",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "zod": "^3.24.2"
+  }
+}

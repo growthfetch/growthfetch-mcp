@@ -1,0 +1,66 @@
+{
+  "name": "GrowthFetch Weekly YouTube Competitor Transcript & AI Hook Brief Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "weeks", "triggerAtDay": [1], "triggerAtHour": 8 }]
+        }
+      },
+      "id": "cron-yt",
+      "name": "Every Monday 8 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/growthfetch~youtube-transcript-ai-hooks-api/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.APIFY_TOKEN }}" },
+            { "name": "maxTotalChargeUsd", "value": "1.00" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"videoUrls\": [\n    \"https://www.youtube.com/watch?v=dQw4w9WgXcQ\"\n  ],\n  \"languageCode\": \"en\",\n  \"includeAiBrief\": true,\n  \"maxVideos\": 10\n}"
+      },
+      "id": "apify-yt",
+      "name": "GrowthFetch YouTube Transcript & AI Brief API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 260]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.aiBrief?.hook_strength_score || 0 }}",
+              "operation": "largerEqual",
+              "value2": 75
+            }
+          ]
+        }
+      },
+      "id": "filter-hook",
+      "name": "Keep High-Retention Hooks (>= 75)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [760, 260]
+    }
+  ],
+  "connections": {
+    "Every Monday 8 AM": {
+      "main": [[{ "node": "GrowthFetch YouTube Transcript & AI Brief API", "type": "main", "index": 0 }]]
+    },
+    "GrowthFetch YouTube Transcript & AI Brief API": {
+      "main": [[{ "node": "Keep High-Retention Hooks (>= 75)", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}
