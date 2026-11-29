@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { GROWTHFETCH_TOOLS, callApifyActorSync } from "./tools.mjs";
@@ -72,7 +73,14 @@ export function createGrowthFetchServer({
   return server;
 }
 
-const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+const isMain = (() => {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]);
+  } catch {
+    return fileURLToPath(import.meta.url) === process.argv[1];
+  }
+})();
 if (isMain) {
   const server = createGrowthFetchServer();
   const transport = new StdioServerTransport();

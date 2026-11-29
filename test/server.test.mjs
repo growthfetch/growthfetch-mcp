@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import test from "node:test";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -103,4 +107,55 @@ test("callApifyActorSync fails clearly when APIFY_TOKEN is missing", async () =>
     /APIFY_TOKEN is required/
   );
   assert.equal(GROWTHFETCH_TOOLS.length, 10);
+});
+
+test("starts MCP stdio server when invoked via npx-style symlink", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "gf-mcp-bin-"));
+  const linkPath = join(dir, "growthfetch-mcp");
+  symlinkSync(resolve("src/index.mjs"), linkPath);
+
+  try {
+    const toolsCount = await new Promise((resolvePromise, rejectPromise) => {
+      const proc = spawn(process.execPath, [linkPath], { stdio: ["pipe", "pipe", "pipe"] });
+      let buf = "";
+      const timer = setTimeout(() => {
+        proc.kill();
+        rejectPromise(new Error("Timed out waiting for symlinked MCP server response"));
+      }, 5000);
+
+      proc.stdout.on("data", (chunk) => {
+        buf += chunk.toString("utf8");
+        const lines = buf.split("\n");
+        buf = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          const msg = JSON.parse(line);
+          if (msg.id === 1) {
+            proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) + "\n");
+            proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }) + "\n");
+          } else if (msg.id === 2) {
+            clearTimeout(timer);
+            proc.kill();
+            resolvePromise(msg.result.tools.length);
+          }
+        }
+      });
+
+      proc.stdin.write(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "initialize",
+          params: {
+            protocolVersion: "2024-11-05",
+            capabilities: {},
+            clientInfo: { name: "symlink-test", version: "1.0.0" },
+          },
+        }) + "\n"
+      );
+    });
+    assert.equal(toolsCount, 10);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

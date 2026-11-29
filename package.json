@@ -1,7 +1,7 @@
 {
   "name": "growthfetch-mcp",
   "mcpName": "io.github.growthfetch/growthfetch-mcp",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Official Model Context Protocol (MCP) server for GrowthFetch Labs — 10 pay-per-event marketing, SEO, GEO AI search visibility, B2B hiring intent, tech stack, YouTube transcript, Google Ads spy & Local Maps Geo-Grid tools powered by Apify.",
   "type": "module",
   "main": "./src/index.mjs",
