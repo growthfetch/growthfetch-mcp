@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.growthfetch/growthfetch-mcp",
+  "title": "GrowthFetch Labs",
+  "description": "10 pay-per-event SEO, GEO AI visibility, B2B intent, YouTube, Google Ads & Maps tools via Apify",
+  "repository": {
+    "url": "https://github.com/growthfetch/growthfetch-mcp",
+    "source": "github"
+  },
+  "version": "1.0.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "growthfetch-mcp",
+      "version": "1.0.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "description": "Your Apify Personal API Token (from https://console.apify.com/settings/integrations)",
+          "isRequired": true,
+          "format": "string",
+          "isSecret": true,
+          "name": "APIFY_TOKEN"
+        }
+      ]
+    }
+  ]
+}
