@@ -281,9 +281,9 @@ export const GROWTHFETCH_TOOLS = [
         .max(25)
         .describe("Buyer-intent prompts to test across AI engines (e.g. ['Best Jira alternative for startups'])."),
       engines: z
-        .array(z.enum(["chatgpt", "perplexity", "google_ai_overview", "google_ai_mode", "gemini"]))
+        .array(z.enum(["chatgpt_search", "chatgpt", "perplexity", "google_ai_overview", "google_ai_mode", "gemini"]))
         .optional()
-        .default(["chatgpt", "perplexity", "google_ai_overview", "google_ai_mode", "gemini"])
+        .default(["chatgpt_search", "perplexity", "google_ai_overview", "google_ai_mode", "gemini"])
         .describe("AI search engines to query."),
       includeCitationGapAudit: z.boolean().optional().default(true),
       maxTotalChargeUsd: spendCapField(1.0),
@@ -293,7 +293,9 @@ export const GROWTHFETCH_TOOLS = [
       brandDomain,
       competitors: competitors ?? [],
       prompts,
-      engines: engines ?? ["chatgpt", "perplexity", "google_ai_overview", "google_ai_mode", "gemini"],
+      engines: (engines ?? ["chatgpt_search", "perplexity", "google_ai_overview", "google_ai_mode", "gemini"]).map(
+        (e) => (e === "chatgpt" ? "chatgpt_search" : e)
+      ),
       includeCitationGapAudit: includeCitationGapAudit !== false,
       generateExecutiveReport: true,
       demoMode: false,
