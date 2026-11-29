@@ -1,5 +1,10 @@
 # `growthfetch-mcp` — Official GrowthFetch Labs MCP Server
 
+[![npm version](https://img.shields.io/npm/v/growthfetch-mcp.svg)](https://www.npmjs.com/package/growthfetch-mcp)
+[![Glama MCP Server](https://glama.ai/mcp/servers/growthfetch/growthfetch-mcp/badge)](https://glama.ai/mcp/servers/growthfetch/growthfetch-mcp)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.growthfetch%2Fgrowthfetch--mcp-blue)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.growthfetch/growthfetch-mcp)
+[![Apify Store](https://img.shields.io/badge/Apify-GrowthFetch%20Labs-00C853)](https://apify.com/growthfetch)
+
 Give **Claude Desktop, Claude Code, Cursor, Windsurf, OpenClaw**, and autonomous AI agents instant, spend-capped access to all **10 GrowthFetch Labs Pay-Per-Event Apify Actors** — zero monthly SaaS subscriptions, zero brittle scrapers.
 
 Every tool passes your `APIFY_TOKEN` strictly via `Authorization: Bearer` headers and enforces an automatic **`maxTotalChargeUsd`** spend cap on every call.
